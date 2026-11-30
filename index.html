@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stock Room</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3A36E8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stock Room">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Noto+Sans+Tamil:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ECEFF6;--card:#fff;--ink:#0F1A35;--mut:#5C6784;--line:#D9DFEC;--acc:#3A36E8;--onacc:#fff;--sw:#E5383B;--sws:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0C1226;--card:#161E3A;--ink:#EEF1FB;--mut:#98A3C4;--line:#27315A;--acc:#8A87FF;--onacc:#0C1226}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0C1226;--card:#161E3A;--ink:#EEF1FB;--mut:#98A3C4;--line:#27315A;--acc:#8A87FF;--onacc:#0C1226}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 Sora,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:720px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:0}
+h2{font-size:16px;margin:0 0 10px;font-weight:600}
+p{margin:0}.mut{color:var(--mut);font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:20px}
+.top p{color:var(--mut);font-size:13px;margin-top:4px}
+.top>div:first-child{flex:1}
+.sum{text-align:right}.sum b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em}.sum span{font-size:12px;color:var(--mut)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:2px;min-height:128px;position:relative;overflow:hidden}
+.tile .band{position:absolute;left:0;top:0;bottom:0;width:7px;background:hsl(var(--h) 75% 55%)}
+.tile b{font-size:17px;margin-top:auto;padding-left:6px}
+.tile span,.tile em{font-size:12.5px;color:var(--mut);font-style:normal;padding-left:6px}
+.tile em{color:var(--ink);font-weight:600}
+.tile:active{transform:scale(.98)}
+.tile[style]{background:linear-gradient(145deg,hsl(var(--h) 72% 52%),hsl(calc(var(--h) + 28) 70% 38%));border:0;color:#fff;box-shadow:0 8px 20px -10px hsl(var(--h) 70% 30%)}
+.tile[style] span,.tile[style] em{color:rgba(255,255,255,.9)}
+.tile[style] .band{display:none}
+.tile[style] b{padding-left:0;font-size:18px}
+.tile.ms{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px;min-height:0;padding:14px 16px}
+.tile.ms svg{width:46%;flex:none}
+.bl{color:#4C8DFF;font-size:12.5px;font-weight:600;margin-top:2px}
+.tile.ms b{margin:0;padding:0;font-size:18px}
+[data-lp]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.tile.add{border-style:dashed;align-items:center;justify-content:center;font-size:30px;color:var(--acc)}
+.tile.add span{font-size:13px;padding:0;color:var(--acc);font-weight:600}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.bar h1{font-size:24px;flex:1}
+.ib{all:unset;cursor:pointer;width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:99px;border:1px solid var(--line);font-size:13.5px;background:var(--bg)}
+.chip i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.new{color:var(--acc);border-style:dashed}
+.btn{all:unset;cursor:pointer;display:inline-block;padding:11px 16px;border-radius:12px;background:var(--acc);color:var(--onacc);font-weight:600;font-size:14px;text-align:center}
+.btn.g{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.btn.r{background:transparent;color:#D6334A;border:1px solid var(--line)}
+.tile:focus-visible,.chip:focus-visible,.btn:focus-visible,.ib:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pic{aspect-ratio:16/10;border-radius:14px;background-size:cover;background-position:center;display:flex;align-items:flex-end}
+.pic.ed{position:relative;overflow:hidden;touch-action:none;cursor:grab;background-color:#fff}
+#pi{position:absolute;left:50%;top:50%;max-width:none;user-select:none;pointer-events:none}
+input[type=range]{padding:0;border:0;background:none}
+.pic span{margin:10px;padding:6px 11px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font-size:13px}
+.tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}
+.tot b{font-size:26px;font-weight:800}
+.wt{background:var(--sw);color:var(--sws);border-radius:20px;padding:20px;margin-bottom:14px}
+.wt small{display:block;opacity:.85;font-size:13px}.wt b{display:block;font-size:48px;line-height:1.1;font-weight:800;letter-spacing:-.04em;margin:6px 0}
+.tw{max-height:330px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{position:sticky;top:0;background:var(--acc);color:var(--onacc);text-align:left;padding:10px 12px;font-weight:700}
+.ht{display:inline-block;padding:6px 12px;border-radius:10px;background:var(--acc);color:var(--onacc)}
+tr.rw td{background:var(--rb)}
+.sn{font-weight:800;font-size:16px}
+.fs{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.fb{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;font-size:17px;font-weight:700}
+.fs .tw{flex:1;min-height:0;max-height:none;margin:0 12px 12px;background:var(--card)}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cw{font-size:12px;color:var(--mut);font-weight:600}
+.cd{all:unset;cursor:pointer;padding:9px 0;border-radius:10px;font-size:14px}
+.cd.on{background:var(--acc);color:var(--onacc);font-weight:700}
+.cd.td{outline:1px solid var(--acc)}
+td{padding:8px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+tr.sel td{background:color-mix(in srgb,var(--sw) 20%,transparent);font-weight:600}
+td.z{color:var(--mut)}
+tfoot td{font-weight:800;position:sticky;bottom:0;background:var(--card);cursor:default}
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mh b{display:block;font-size:17px}
+.ov{position:fixed;inset:0;background:rgba(8,12,30,.55);display:none;place-items:end center;z-index:20}
+.box{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:12px}
+label input{margin-top:5px}
+#er{color:#D6334A;font-size:13px;min-height:18px;margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:13px;z-index:30}
+/* UI polish */
+:root{--bg:#F3F5FB;--card:#fff;--ink:#0E1630;--mut:#66718F;--line:#E4E8F3;--acc:#4F46E5;--onacc:#fff;--sh:0 1px 2px rgba(16,24,64,.05),0 10px 28px -14px rgba(16,24,64,.18)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1020;--card:#151C36;--ink:#EEF1FB;--mut:#9AA6C8;--line:#252E52;--acc:#8B83FF;--onacc:#0B1020;--sh:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.6)}}
+:root[data-theme="dark"]{--bg:#0B1020;--card:#151C36;--ink:#EEF1FB;--mut:#9AA6C8;--line:#252E52;--acc:#8B83FF;--onacc:#0B1020;--sh:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.6)}
+body{font-family:Sora,"Noto Sans Tamil",system-ui,sans-serif;background:radial-gradient(900px 420px at 50% -160px,color-mix(in srgb,var(--acc) 16%,transparent),transparent) no-repeat,var(--bg);-webkit-font-smoothing:antialiased}
+main{padding:12px 16px 90px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;margin:0 -16px 14px;padding:10px 16px;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.bar h1{font-size:22px;letter-spacing:-.02em}
+.ib{width:46px;height:46px;border:0;border-radius:15px;box-shadow:var(--sh);font-size:22px}
+.card{border:0;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
+.card h2,label{font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.card h2{margin:0 0 12px}
+.card h2.ht,h2.ht{display:inline-block;padding:7px 14px;border-radius:99px;background:var(--acc);color:var(--onacc);font-size:13px;letter-spacing:.02em;text-transform:none}
+label{margin-bottom:14px}
+label input{margin-top:8px}
+input{height:52px;padding:0 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);font-size:16px;font-weight:600;transition:border-color .15s,box-shadow .15s}
+input:focus,input:focus-visible{outline:0;border-color:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 18%,transparent)}
+input::placeholder{color:var(--mut);font-weight:400}
+input[type=number]{-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.row{gap:10px}
+.chip{padding:11px 16px;border:0;background:color-mix(in srgb,var(--ink) 6%,transparent);font-size:14px;font-weight:600;transition:background .15s,transform .1s}
+.chip:active,.btn:active,.ib:active{transform:scale(.97)}
+.chip.on{background:var(--acc);color:var(--onacc);box-shadow:0 8px 16px -8px color-mix(in srgb,var(--acc) 80%,transparent)}
+.chip.new{background:transparent;border:0;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 45%,transparent);color:var(--acc)}
+.btn{padding:14px 22px;border-radius:16px;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 65%,#9B5CFF));box-shadow:0 10px 20px -10px color-mix(in srgb,var(--acc) 80%,transparent);font-size:15px;font-weight:700;line-height:1.2}
+.btn.g{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.r{background:transparent;color:#E5484D;box-shadow:inset 0 0 0 1.5px var(--line)}
+.tiles{gap:14px}
+.tile{border-radius:24px;min-height:142px;padding:18px;box-shadow:var(--sh);border:0}
+.tile[style]{box-shadow:0 16px 28px -14px hsl(var(--h) 70% 35%)}
+.tile[style]::after{content:"";position:absolute;right:-34px;top:-34px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.16)}
+.tile[style] b{font-size:19px;letter-spacing:-.01em}
+.tile.add{border:2px dashed var(--line);box-shadow:none;background:transparent}
+.tile.ms{min-height:0;padding:16px 18px}
+.pic{border-radius:20px}
+.pic span{backdrop-filter:blur(6px);background:rgba(10,14,30,.55);font-weight:600}
+.tot b{font-size:30px;letter-spacing:-.02em}
+.tw{border:0;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+th{padding:12px 14px;font-size:12px;letter-spacing:.05em}
+td{padding:12px 14px;font-size:14.5px}
+tbody tr:last-child td{border-bottom:0}
+tfoot td{background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.ov{place-items:start center;padding:calc(env(safe-area-inset-top,0px) + 14px) 12px 12px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.box{border-radius:26px;padding:22px 20px;max-height:calc(100dvh - 40px);box-shadow:0 30px 60px -20px rgba(0,0,0,.5);animation:pop .18s ease-out}
+.box>h2:first-child{font-size:21px;font-weight:800;letter-spacing:-.02em;text-transform:none;color:var(--ink);margin-bottom:16px}
+@keyframes pop{from{transform:translateY(-14px) scale(.98);opacity:0}}
+@media (prefers-reduced-motion:reduce){.box{animation:none}.chip,.btn,.ib{transition:none}}
+.cd{padding:12px 0;font-size:15px;font-weight:600}
+.toast{border-radius:16px;padding:12px 18px;box-shadow:var(--sh)}
+</style></head>
+<body><main id="app"></main><div class="ov" id="ov" onclick="if(event.target===this)cl()"></div>
+<script>
+const $=s=>document.querySelector(s),K='stockroom-demo-v1',sum=a=>a.reduce((x,y)=>x+y,0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const T=iso(new Date()),fmt=n=>(Math.round(n*100)/100).toLocaleString('en-IN');
+const dmy=i=>{const[y,m,d]=i.split('-');return+d+'-'+ +m+'-'+y};
+const longD=i=>new Date(i+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const yd=()=>{const y=new Date();y.setDate(y.getDate()-1);return iso(y)};
+const CM=[['navy','#1F2F6B'],['sky','#4FC3F7'],['maroon','#7A1F2B'],['lemon','#F2E24A'],['red','#E5383B'],['blue','#2F6FED'],['yellow','#F5C518'],['green','#2BA84A'],['orange','#F77F00'],['pink','#F25C9A'],['black','#1B1B1F'],['white','#EEEEEE'],['purple','#7B3FE4'],['violet','#7B3FE4'],['brown','#8D5A3B'],['grey','#8A94A6'],['gray','#8A94A6'],['teal','#14A3A3']];
+function h2x(h,s,l){s/=100;l/=100;const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return'#'+f(0)+f(8)+f(4)}
+function hex(n){n=(n||'').toLowerCase();for(const[k,v]of CM)if(n.includes(k))return v;let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return h2x(h,65,52)}
+const tx=h=>(0.299*parseInt(h.slice(1,3),16)+0.587*parseInt(h.slice(3,5),16)+0.114*parseInt(h.slice(5,7),16))/255>.6?'#101010':'#fff';
+const sw=h=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="${h}"/><circle cx="250" cy="40" r="120" fill="#fff" opacity=".14"/><circle cx="60" cy="190" r="90" fill="#000" opacity=".14"/></svg>`);
+function seed(){const n=['Dyeing','Printing','Spinning','Weaving','Finishing','Packing','Laboratory'];
+ const d={depts:n.map((x,i)=>({id:'d'+i,name:x,h:(i*53+210)%360,colors:[]})),e:{}};
+ d.depts[0].colors=[{name:'Red',subs:[{name:'Red RGB',kg:25,img:''},{name:'Red NS',kg:20,img:''}]},{name:'Blue',subs:[{name:'Blue RGB',kg:25,img:''},{name:'Navy',kg:25,img:''}]},{name:'Yellow',subs:[{name:'Lemon',kg:20,img:''}]}];
+ const dd=+T.slice(8),ym=T.slice(0,7);
+ for(let i=1;i<=dd;i++){const dt=ym+'-'+String(i).padStart(2,'0');d.e['d0|Red|Red RGB|'+dt]={b:i==dd?[5,4,3]:[3+i%4,2+i%3,4],kg:25};if(i%2)d.e['d0|Blue|Navy|'+dt]={b:[2+i%5,3],kg:25}}
+ return d}
+let db=(()=>{try{const r=localStorage.getItem(K);if(r)return JSON.parse(r)}catch(e){}return seed()})();
+(function(){const n={};for(const k in db.e){const p=k.split('|');p[1]=p[1].toUpperCase();p[2]=p[2].toUpperCase();n[p.join('|')]=db.e[k]}db.e=n;db.depts.forEach(d=>d.colors.forEach(c=>{c.name=c.name.toUpperCase();c.subs.forEach(s=>s.name=s.name.toUpperCase())}))})();
+let S={d:null,c:null,s:null,date:T,q:''},pend=null,pre={};
+function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){toast('Storage is full. Use a smaller picture.')}}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+const dept=()=>db.depts.find(x=>x.id===S.d),col=()=>dept().colors.find(x=>x.name===S.c),sub=()=>{const c=col();return c&&c.subs.find(x=>x.name===S.s)};
+const key=(d,c,s,t)=>[d,c,s,t].join('|');
+function fix(){const d=dept();if(!d.colors.find(c=>c.name===S.c))S.c=d.colors[0]?d.colors[0].name:null;const c=col();if(!c||!c.subs.find(s=>s.name===S.s))S.s=c?c.subs[0].name:null}
+function dayKg(id,dt){let t=0;for(const k in db.e){const p=k.split('|');if(p[0]===id&&p[3]===dt){const e=db.e[k];t+=sum(e.b)*e.kg}}return t}
+function R(){$('#app').innerHTML=S.m?measV():S.d?deptV():home()}
+function home(){let tot=0;
+ const t=db.depts.map(d=>{const kg=dayKg(d.id,T);tot+=kg;const n=d.colors.length;
+  return`<button class="tile" style="--h:${d.h}" onclick="openD('${d.id}')"><i class="band"></i><b>${esc(d.name)}</b><span>${n} colour${n==1?'':'s'}</span><em>${fmt(kg)} kg today</em></button>`}).join('');
+ return`<header class="top"><div></div><button class="ib" aria-label="Settings" onclick="dlg('set')">⚙</button></header><div class="tiles">${t}<button class="tile ms" onclick="openM()">${ruler()}<div><b>Measurement</b><br><span>HCL · LIE · ACETIC</span></div></button><button class="tile add" onclick="dlg('dept')">+<span>Add department</span></button></div>`}
+function chipsC(){const q=(S.q||'').toLowerCase();return (dept().colors.filter(x=>x.name.toLowerCase().includes(q)).map(x=>`<button class="chip${x.name===S.c?' on':''}" data-n="${esc(x.name)}" data-lp="c" onclick="pickC(this.dataset.n)"><i style="background:${hex(x.name)}"></i>${esc(x.name)}</button>`).join('')||'<span class="mut">No colour matches that search.</span>')+addC()}
+function deptV(){fix();const d=dept(),c=col(),s=sub();
+ let h=`<div class="bar"><button class="ib" aria-label="Back" onclick="back()">‹</button><h1>${esc(d.name)}</h1><button class="ib" aria-label="Rename department" onclick="dlg('ren')">✎</button></div>`;
+ h+=`<div class="card"><h2>Colour</h2><input placeholder="Search colours" value="${esc(S.q||'')}" oninput="S.q=this.value;$('#cc').innerHTML=chipsC()"><div class="row" id="cc" style="margin-top:10px">${chipsC()}</div><div class="row" style="margin-top:10px"><button class="chip new" onclick="dlg('sub',{c:'',s:'',kg:25})">+ New colour</button></div></div>`;
+ if(!c)return h+`<div class="card mut">No colours yet. Add the first one to start counting stock.</div>`;
+ const hx=hex(S.c),fg=tx(hx),k=key(d.id,S.c,S.s,S.date),e=db.e[k],b=e?e.b:[],kg=e?e.kg:s.kg,bx=sum(b),w=bx*kg,ob=(db.o&&db.o[k])||[],ot=sum(ob);
+ h+=`<div class="card"><h2>Sub name</h2><div class="row">${c.subs.map(x=>`<button class="chip${x.name===S.s?' on':''}" data-n="${esc(x.name)}" data-lp="s" onclick="pickS(this.dataset.n)">${esc(x.name)}</button>`).join('')}<button class="chip new" onclick="dlg('sub',{c:S.c,s:'',kg:${s.kg}})">+ Sub name</button></div>`;
+ h+=`<div class="pic" style="margin-top:14px;background-image:url('${s.img||sw(hx)}')"><span>${esc(s.name)} · ${s.kg} kg per ${s.u||'box'}</span></div><div class="row" style="margin-top:10px"><button class="btn g" onclick="dlg('sub',{c:S.c,s:S.s,kg:${s.kg},u:'${s.u||'box'}',edit:1})">Edit kg and picture</button></div></div>`;
+ h+=`<div class="card"><h2>Date</h2><div class="row"><button class="chip${S.date===T?' on':''}" onclick="setDate(T)">Today</button><button class="chip${S.date===yd()?' on':''}" onclick="setDate(yd())">Yesterday</button><button class="chip" style="flex:1;justify-content:center" onclick="tcal()">📅 ${dmy(S.date)}</button></div><div id="cal" hidden></div></div>`;
+ h+=`<div class="card"><h2>New stock</h2><div class="row" style="flex-wrap:nowrap"><input id="bx" type="number" inputmode="decimal" min="1" placeholder="How many, for example 5" onkeydown="if(event.key==='Enter')addB()"><button class="btn" style="white-space:nowrap" onclick="addB()">+ Add</button></div><div class="row" style="margin-top:12px">${b.map((v,i)=>`<button class="chip" aria-label="Remove ${v}" onclick="rmB(${i})">${v} ✕</button>`).join('')||'<span class="mut">Add each count as you go: 5, then 4, then 3.</span>'}</div><div class="tot"><span class="mut">${b.join(' + ')}</span><span>Total <b>${fmt(bx)}</b> ${s.u||'box'}</span></div></div>`;
+ h+=`<div class="card"><h2>Old stock weight</h2><div class="row" style="flex-wrap:nowrap"><input id="ox" type="number" inputmode="decimal" min="0" placeholder="Weight, for example 150" onkeydown="if(event.key==='Enter')addO()"><button class="btn" style="white-space:nowrap" onclick="addO()">+ Add</button></div><div class="row" style="margin-top:12px">${ob.map((v,i)=>`<button class="chip" aria-label="Remove ${v}" onclick="rmO(${i})">${v} kg ✕</button>`).join('')||'<span class="mut">Type the old stock weight in kg.</span>'}</div><div class="tot"><span class="mut">${ob.join(' + ')}</span><span>Total <b>${fmt(ot)}</b> kg</span></div></div><div class="card"><h2>Weight</h2><div class="mut" style="margin-bottom:6px">New stock ${fmt(w)} kg + Old stock ${fmt(ot)} kg</div><div class="tot"><span class="mut">${dmy(S.date)}</span><span>Total <b>${fmt(w+ot)}</b> kg</span></div></div>`;
+ const ym=S.date.slice(0,7),[Y,M]=ym.split('-').map(Number),nd=new Date(Y,M,0).getDate();let tb=0,tw=0,to=0,rows='';
+ for(let i=1;i<=nd;i++){const dt=ym+'-'+String(i).padStart(2,'0'),x=db.e[key(d.id,S.c,S.s,dt)];
+  const oo=sum((db.o&&db.o[key(d.id,S.c,S.s,dt)])||[]);to+=oo;if(x){tb+=sum(x.b);tw+=sum(x.b)*x.kg}
+  rows+=`<tr class="${dt===S.date?'sel':''}" onclick="setDate('${dt}')"><td>${dmy(dt)}</td><td${x?'':' class="z"'}>${x?fmt(sum(x.b)):'—'}</td><td${oo?'':' class="z"'}>${oo?fmt(oo):'—'}</td><td${x?'':' class="z"'}>${x?fmt(sum(x.b)*x.kg):'—'}</td></tr>`}
+ let sr='',sbx=0,swt=0,UT={};
+ d.colors.forEach(c2=>c2.subs.forEach(s2=>{const x=db.e[key(d.id,c2.name,s2.name,S.date)];if(x){const q=sum(x.b);sbx+=q;swt+=q*x.kg;UT[s2.u||'box']=(UT[s2.u||'box']||0)+q;sr+=`<tr class="rw" style="--rb:hsl(${((sr.match(/<tr/g)||[]).length*47+200)%360} 80% 60% / .16)" data-c="${esc(c2.name)}" data-s="${esc(s2.name)}" onclick="pickCS(this.dataset.c,this.dataset.s)"><td class="mut">${(sr.match(/<tr/g)||[]).length+1}</td><td class="sn">${esc(s2.name)}</td><td>${fmt(q)}</td><td>${fmt(q*x.kg)}</td></tr>`}}));
+ h+=`<div class="card"><h2 class="ht">Day sheet · ${dmy(S.date)}</h2><div class="tw"><table>${dsh(sr,ut(UT),swt,hx)}</table></div>${pvb('day')}</div>`;
+ const mn=new Date(Y,M-1,1).toLocaleString('en',{month:'long'});
+ h+=`<div class="card" style="--sw:${hx}"><div class="mh"><button class="ib" aria-label="Previous month" onclick="mv(-1)">‹</button><div style="text-align:center"><b>${mn} ${Y}</b><span class="mut">${dmy(ym+'-01')} to ${dmy(ym+'-'+nd)}</span></div><button class="ib" aria-label="Next month" onclick="mv(1)">›</button></div><h2 class="ht">Monthly usage · ${esc(S.s)}</h2><div class="tw"><table>${msh(rows,tb,tw,hx,mn+' '+Y,to)}</table></div>${pvb('month')}</div><button class="btn" style="display:block;width:100%" onclick="dlg('share')">Share</button>`;
+ return h}
+function openD(id){S={d:id,c:null,s:null,date:T,q:''};R();scrollTo(0,0)}
+function setH(){return`<h2>Settings</h2><h2 style="font-size:14px">Language</h2><div class="row" style="margin-bottom:14px"><button class="chip${db.lang==='ta'?'':' on'}" onclick="setL('en')">English</button><button class="chip${db.lang==='ta'?' on':''}" onclick="setL('ta')">தமிழ்</button></div><label>App title<input id="st" value="${esc(db.title||'Stock room')}"></label><details style="margin-bottom:6px"><summary style="cursor:pointer;font-weight:600;padding:8px 0">Department names</summary>${db.depts.map((d,i)=>`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><input class="dn" data-i="${i}" value="${esc(d.name)}" aria-label="Department ${i+1} name"><button class="btn r" style="white-space:nowrap" onclick="delD(this)">Delete</button></div>`).join('')}</details><div id="er" style="margin-top:8px"></div><div class="row"><button class="btn" onclick="svS()">Save</button><button class="btn g" onclick="cl()">Cancel</button></div>`}
+function delD(b){if(!b.dataset.s){b.dataset.s=1;b.textContent='Sure?';return}b.parentNode.remove()}
+function svS(){const t=$('#st').value.trim(),ins=[...document.querySelectorAll('.dn')];if(!t||ins.some(x=>!x.value.trim())){$('#er').textContent='Names cannot be empty.';return}
+ const keep=ins.map(x=>+x.dataset.i),gone=db.depts.filter((d,i)=>!keep.includes(i)).map(d=>d.id);
+ db.depts.forEach((d,i)=>{const x=ins.find(y=>+y.dataset.i===i);if(x)d.name=x.value.trim()});
+ db.depts=db.depts.filter((d,i)=>keep.includes(i));for(const k in db.e)if(gone.includes(k.split('|')[0]))delete db.e[k];
+ db.title=t;document.title=t;save();cl();R()}
+let PV={};
+function dsh(sr,sbx,swt,hx){const t=`<thead><tr><th>No</th><th>Sub name</th><th>Stock</th><th>Weight</th></tr></thead><tbody>${sr||'<tr><td colspan="4" class="z" style="cursor:default">No entries on this date yet.</td></tr>'}</tbody><tfoot><tr><td colspan="2">Total</td><td>${sbx}</td><td>${fmt(swt)} kg</td></tr></tfoot>`;PV.day={t:'Day sheet · '+dmy(S.date),c:hx,h:`<table>${t}</table>`};return t}
+function msh(rows,tb,tw,hx,m,to){const t=`<thead><tr><th>Date</th><th>New stock</th><th>Old stock weight</th><th>New stock weight</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Total</td><td>${fmt(tb)} ${(sub()||{}).u||'box'}</td><td>${fmt(to)} kg</td><td>${fmt(tw)} kg</td></tr></tfoot>`;PV.month={t:'Monthly usage · '+S.s+' · '+m,c:hx,h:`<table>${t}</table>`};return t}
+const pvb=k=>`<div style="text-align:right;margin-top:8px"><button class="chip" style="font-size:12px;opacity:.75" onclick="pv('${k}')">⤢ Preview</button></div>`;
+function pv(k){const p=PV[k];if(!p)return;cf();const e=document.createElement('div');e.className='fs';e.id='fs';e.style.setProperty('--sw',p.c);e.innerHTML=`<div class="fb"><span>${esc(p.t)}</span><button class="ib" aria-label="Close" onclick="cf()">✕</button></div><div class="tw">${p.h}</div>`;e.addEventListener('click',x=>{if(x.target.closest('tr[onclick]'))setTimeout(cf)});document.body.appendChild(e)}
+function cf(){const e=$('#fs');if(e)e.remove()}
+function tcal(){const c=$('#cal');if(c.hidden){S.cm=S.date.slice(0,7);c.hidden=false;calR()}else c.hidden=true}
+function calR(){const[y,m]=S.cm.split('-').map(Number),f=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate();let g=['S','M','T','W','T','F','S'].map(x=>`<b class="cw">${x}</b>`).join('')+'<i></i>'.repeat(f);for(let i=1;i<=n;i++){const dt=S.cm+'-'+String(i).padStart(2,'0');g+=`<button class="cd${dt===S.date?' on':''}${dt===T?' td':''}" onclick="setDate('${dt}')">${i}</button>`}$('#cal').innerHTML=`<div class="mh" style="margin:12px 0 6px"><button class="ib" aria-label="Previous month" onclick="cmv(-1)">‹</button><b>${new Date(y,m-1,1).toLocaleString('en',{month:'long'})} ${y}</b><button class="ib" aria-label="Next month" onclick="cmv(1)">›</button></div><div class="cg">${g}</div>`}
+function cmv(n){const[y,m]=S.cm.split('-').map(Number);S.cm=iso(new Date(y,m-1+n,1)).slice(0,7);calR()}
+function setL(l){db.lang=l;save();dlg('set');R()}
+const TA={'Date-wise':'தேதிவாரி','Month-wise':'மாதவாரி','Tank capacity (ton)':'டேங்க் கெப்பாசிட்டி (டன்)','Tank feet':'டேங்க் ஃபீட்','For example 25':'உதாரணம் 25','For example 7':'உதாரணம் 7','Enter tank capacity and tank feet.':'டேங்க் கெப்பாசிட்டி, ஃபீட் உள்ளிடுங்க.','New stock':'புது ஸ்டாக்','Old stock weight':'பழைய ஸ்டாக் வெயிட்','New stock weight':'புது ஸ்டாக் வெயிட்','Measurement':'அளவீடு','Feet, for example 1':'அடி, உதாரணம் 1','Date-wise table':'தேதிவாரி டேபிள்','ft':'அடி','No readings yet.':'இன்னும் அளவு இல்லை.','Weight, for example 150':'எடை, உதாரணம் 150','Type the old stock weight in kg.':'பழைய ஸ்டாக் எடையை கிலோவில் டைப் பண்ணுங்க.','Edit':'மாற்று','Edit name':'பெயர் மாற்று','Enter a name.':'பெயரை உள்ளிடுங்க.','That name already exists.':'அந்த பெயர் ஏற்கனவே இருக்கு.','Optional, for example Red RGB':'விருப்பம், உதாரணம் RED RGB','The colour, its sub names and all their entries will be removed.':'கலர், அதன் சப் நேம்கள், என்ட்ரிகள் எல்லாம் நீங்கிடும்.','The sub name and its entries will be removed.':'சப் நேம், அதன் என்ட்ரிகள் நீங்கிடும்.','Tap Add to pick a photo. Drag to move it and pinch with two fingers to zoom.':'படம் தேர்வு செய்ய Add தொடுங்க. இழுத்து நகர்த்தலாம், இரண்டு விரலால் பின்ச் பண்ணி ஜூம் செய்யலாம்.','Box':'பாக்ஸ்','✓ Box':'✓ பாக்ஸ்','Can':'கேன்','✓ Can':'✓ கேன்','Bag':'மூட்டை','✓ Bag':'✓ மூட்டை','Unit':'யூனிட்','Kg per unit':'ஒரு யூனிட் கிலோ','How many, for example 5':'எத்தனை, உதாரணம் 5','Daily':'தினசரி','✓ Daily':'✓ தினசரி','Monthly':'மாதாந்திரம்','✓ Monthly':'✓ மாதாந்திரம்','Share on WhatsApp':'வாட்ஸ்அப்பில் அனுப்பு','Share':'அனுப்பு','Choose Daily or Monthly.':'தினசரி அல்லது மாதாந்திரத்தை தேர்வு செய்யுங்க.','Stock room':'ஸ்டாக் அறை','kg counted today':'இன்று எண்ணிய கிலோ','Add department':'டிபார்ட்மெண்ட் சேர்','Colour':'கலர்','Search colours':'கலர் தேடு','+ New colour':'+ புது கலர்','No colour matches that search.':'தேடிய கலர் இல்லை.','No colours yet. Add the first one to start counting stock.':'இன்னும் கலர் இல்லை. முதல் கலரை சேர்த்து தொடங்குங்க.','Sub name':'சப் நேம்','+ Sub name':'+ சப் நேம்','Edit kg and picture':'கிலோ, படம் மாற்று','Date':'தேதி','Today':'இன்று','Yesterday':'நேற்று','Stock':'ஸ்டாக்','Weight':'வெயிட்','Boxes, for example 5':'பாக்ஸ் எண்ணிக்கை, உதாரணம் 5','+ Add':'+ சேர்','Add each count as you go: 5, then 4, then 3.':'எண்ணும்போதே சேருங்க: 5, பிறகு 4, பிறகு 3.','Total':'மொத்தம்','No':'எண்','No entries on this date yet.':'இந்த தேதிக்கு என்ட்ரி இல்லை.','⤢ Preview':'⤢ முன்னோட்டம்','Settings':'செட்டிங்ஸ்','Language':'மொழி','App title':'ஆப் தலைப்பு','Department names':'டிபார்ட்மெண்ட் பெயர்கள்','Delete':'நீக்கு','Sure?':'உறுதியா?','Save':'சேவ்','Cancel':'ரத்து','New department':'புது டிபார்ட்மெண்ட்','Rename department':'பெயர் மாற்று','Name':'பெயர்','Add colour and sub name':'கலர், சப் நேம் சேர்','Kg per box':'ஒரு பாக்ஸ் கிலோ','Add':'சேர்','Zoom':'ஜூம்','For example Red RGB':'உதாரணம் RED RGB','Tap Add to pick a photo. Drag to move it, pinch or use the slider to zoom.':'படம் தேர்வு செய்ய Add தொடுங்க. இழுத்து நகர்த்தலாம், பின்ச் அல்லது ஸ்லைடரால் ஜூம் செய்யலாம்.','Enter a department name.':'டிபார்ட்மெண்ட் பெயரை உள்ளிடுங்க.','Enter a colour and a sub name.':'கலர், சப் நேம் உள்ளிடுங்க.','Enter kg per box, for example 25.':'ஒரு பாக்ஸ் கிலோவை உள்ளிடுங்க, உதாரணம் 25.','Names cannot be empty.':'பெயர் காலியா இருக்கக்கூடாது.','Could not open that picture.':'அந்த படத்தை திறக்க முடியவில்லை.','Storage is full. Use a smaller picture.':'இடம் நிரம்பியது. சின்ன படம் பயன்படுத்துங்க.'};
+const RX=[[/^New stock (.+) \+ Old stock (.+)$/,'புது ஸ்டாக் $1 + பழைய ஸ்டாக் $2'],[/^\+ Add (.+)$/,'+ சேர் $1'],[/^(.+) · feet$/,'$1 · அடி'],[/^Maximum (.+) feet for this tank\.$/,'இந்த டேங்க்குக்கு அதிகப்பட்சம் $1 அடி.'],[/^(.+) tank$/,'$1 டேங்க்'],[/^Long press (.+) to set the tank\.$/,'டேங்க் அளவு போட $1-ஐ லாங் பிரஸ் பண்ணுங்க.'],[/^1 foot = (.+) kg$/,'1 அடி = $1 கிலோ'],[/\bton\b/g,'டன்'],[/\bfeet\b/g,'அடி'],[/^Delete (.+)\?$/,'$1 நீக்கணுமா?'],[/^(.+) kg today$/,'$1 கிலோ இன்று'],[/^Day sheet · (.*)$/,'டே ஷீட் · $1'],[/^Monthly usage · (.*)$/,'மாத பயன்பாடு · $1'],[/^(\S+) to (\S+)$/,'$1 முதல் $2 வரை'],[/^(\d+) colours?$/,'$1 கலர்'],[/ kg per can$/,' கிலோ / கேன்'],[/ kg per bag$/,' கிலோ / மூட்டை'],[/ kg per box$/,' கிலோ / பாக்ஸ்'],[/\bkg\b/g,'கிலோ'],[/\bcan\b/g,'கேன்'],[/\bbag\b/g,'மூட்டை'],[/\bbox\b/g,'பாக்ஸ்']];
+const MO={January:'ஜனவரி',February:'பிப்ரவரி',March:'மார்ச்',April:'ஏப்ரல்',May:'மே',June:'ஜூன்',July:'ஜூலை',August:'ஆகஸ்ட்',September:'செப்டம்பர்',October:'அக்டோபர்',November:'நவம்பர்',December:'டிசம்பர்',Sunday:'ஞாயிறு',Monday:'திங்கள்',Tuesday:'செவ்வாய்',Wednesday:'புதன்',Thursday:'வியாழன்',Friday:'வெள்ளி',Saturday:'சனி'};
+function tl(r){if(db.lang!=='ta'||!r)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())ns.push(w.currentNode);ns.forEach(n=>{const s=n.nodeValue,t=s.trim();if(!t)return;let o=TA[t];if(!o){o=t;for(const[a,b]of RX)o=o.replace(a,b);for(const k in MO)o=o.split(k).join(MO[k])}if(o!==t)n.nodeValue=s.replace(t,o)});if(r.querySelectorAll)r.querySelectorAll('[placeholder]').forEach(e=>{const p=TA[e.getAttribute('placeholder')];if(p)e.placeholder=p})}
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>tl(n.parentNode||n)))).observe(document.body,{childList:true,subtree:true});
+let UN='box',SH={d:true,m:false};
+const unitC=()=>['box','can','bag'].map(u=>{const t=u[0].toUpperCase()+u.slice(1);return`<button class="chip${UN===u?' on':''}" data-u="${u}" onclick="pu(this)">${UN===u?'✓ ':''}${t}</button>`}).join('');
+function pu(b){UN=b.dataset.u;$('#uc').innerHTML='<span class="mut">Unit</span>'+unitC()}
+const ut=U=>Object.entries(U).map(([u,n])=>fmt(n)+' '+u).join(' + ')||'0';
+function shC(){return`<button class="chip${SH.d?' on':''}" onclick="tsh('d')">${SH.d?'✓ ':''}Daily</button><button class="chip${SH.m?' on':''}" onclick="tsh('m')">${SH.m?'✓ ':''}Monthly</button>`}
+function tsh(k){SH[k]=!SH[k];$('#shc').innerHTML=shC()}
+function shH(){return`<h2>Share on WhatsApp</h2><div class="row" id="shc" style="margin-bottom:14px">${shC()}</div><div id="er"></div><div class="row"><button class="btn" onclick="shareGo()">Share</button><button class="btn g" onclick="cl()">Cancel</button></div>`}
+function dayD(){const d=dept(),rows=[],U={};let w=0;d.colors.forEach(c=>c.subs.forEach(s=>{const x=db.e[key(d.id,c.name,s.name,S.date)];if(x){const q=sum(x.b),u=s.u||'box';U[u]=(U[u]||0)+q;w+=q*x.kg;rows.push([rows.length+1,s.name,fmt(q),fmt(q*x.kg)])}}));return{t:'Day sheet · '+dmy(S.date),h:['No','Sub name','Stock','Weight'],r:rows,f:['','Total',ut(U),fmt(w)+' kg'],w:[.12,.4,.24,.24]}}
+function monD(){const d=dept(),s=sub(),ym=S.date.slice(0,7),[Y,M]=ym.split('-').map(Number),n=new Date(Y,M,0).getDate(),rows=[];let tb=0,tw=0,to=0;for(let i=1;i<=n;i++){const dt=ym+'-'+String(i).padStart(2,'0'),x=db.e[key(d.id,S.c,S.s,dt)];const oo=sum((db.o&&db.o[key(d.id,S.c,S.s,dt)])||[]);if(x||oo){const q=x?sum(x.b):0;tb+=q;tw+=x?q*x.kg:0;to+=oo;rows.push([dmy(dt),x?fmt(q):'-',oo?fmt(oo):'-',x?fmt(q*x.kg):'-'])}}return{t:'Monthly usage · '+S.s+' · '+new Date(Y,M-1,1).toLocaleString('en',{month:'long'})+' '+Y,h:['Date','New stock','Old stock weight','New stock weight'],r:rows,f:['Total',fmt(tb)+' '+(s.u||'box'),fmt(to)+' kg',fmt(tw)+' kg'],w:[.22,.22,.28,.28]}}
+const FN='Sora,system-ui,sans-serif';
+function drawT(c,y,T,W){const cw=W-80,rh=54;c.fillStyle='#0F1A35';c.font='700 28px '+FN;c.fillText(T.t,40,y+34);y+=56;let x=40;const xs=T.w.map(f=>{const v=x;x+=f*cw;return v}),y0=y;c.fillStyle='#3A36E8';c.fillRect(40,y,cw,rh);c.fillStyle='#fff';c.font='700 22px '+FN;T.h.forEach((h,i)=>c.fillText(h,xs[i]+14,y+35));y+=rh;T.r.forEach((r,j)=>{c.fillStyle=j%2?'#EEF1F9':'#fff';c.fillRect(40,y,cw,rh);c.fillStyle='#0F1A35';r.forEach((v,i)=>{c.font=(T.h[i]==='Sub name'?'800 24px ':'500 22px ')+FN;c.fillText(String(v),xs[i]+14,y+35)});y+=rh});c.fillStyle='#DCE1F3';c.fillRect(40,y,cw,rh);c.fillStyle='#0F1A35';c.font='800 22px '+FN;T.f.forEach((v,i)=>c.fillText(v,xs[i]+14,y+35));y+=rh;c.strokeStyle='#C9D0E4';c.lineWidth=1;c.strokeRect(40,y0,cw,y-y0);return y+36}
+function shL(){const L=[];if(SH.d)L.push(dayD());if(SH.m&&sub())L.push(monD());return L}
+function buildShare(){const L=shL();if(!L.length){$('#er').textContent='Choose Daily or Monthly.';return null}const W=900,rh=54;let H=90;L.forEach(T=>H+=56+rh*(T.r.length+2)+36);const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*2;const c=cv.getContext('2d');c.scale(2,2);c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle='#5C6784';c.font='500 22px '+FN;c.fillText((db.title||'Stock room')+' · '+dept().name,40,50);let y=70;L.forEach(T=>{y=drawT(c,y,T,W)});return cv}
+function shareTxt(){return(db.title||'Stock room')+' · '+dept().name+'\n\n'+shL().map(T=>'*'+T.t+'*\n'+T.r.map(r=>r.join(' | ')).join('\n')+'\n'+T.f.filter(Boolean).join(' | ')).join('\n\n')}
+function shareGo(){const cv=buildShare();if(!cv)return;cv.toBlob(async b=>{const f=new File([b],'stock-'+S.date+'.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});cl();return}}catch(e){if(e&&e.name==='AbortError')return}window.open('https://wa.me/?text='+encodeURIComponent(shareTxt()),'_blank');cl()},'image/png')}
+const ruler=()=>`<svg viewBox="0 0 220 44" aria-hidden="true"><rect x="2" y="6" width="216" height="32" rx="6" fill="#F5C518"/>${Array.from({length:23},(_,i)=>`<line x1="${10+i*9}" x2="${10+i*9}" y1="6" y2="${i%5?18:28}" stroke="#101A33" stroke-width="1.6"/>`).join('')}</svg>`;
+function addO(){const v=parseFloat($('#ox').value);if(!(v>0))return;db.o=db.o||{};const k=key(S.d,S.c,S.s,S.date);(db.o[k]=db.o[k]||[]).push(v);save();R();$('#ox').focus()}
+function rmO(i){const k=key(S.d,S.c,S.s,S.date);if(!db.o||!db.o[k])return;db.o[k].splice(i,1);if(!db.o[k].length)delete db.o[k];save();R()}
+const addC=()=>{const q=(S.q||'').trim().toUpperCase();return q&&!dept().colors.some(x=>x.name===q)?`<button class="btn" style="padding:8px 14px" data-n="${esc(q)}" onclick="dlg('sub',{c:this.dataset.n,s:'',kg:25})">+ Add ${esc(q)}</button>`:''};
+let LPT=null,LPF=false,LPK={};
+document.addEventListener('pointerdown',e=>{LPF=false;clearTimeout(LPT);const t=e.target.closest('[data-lp]');if(!t)return;LPT=setTimeout(()=>{LPF=true;lpMenu(t.dataset.lp,t.dataset.n)},550)});
+['pointerup','pointercancel'].forEach(v=>document.addEventListener(v,()=>clearTimeout(LPT)));
+document.addEventListener('click',e=>{if(LPF){e.stopPropagation();e.preventDefault();LPF=false}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-lp]'))e.preventDefault()});
+function lpMenu(k,n){LPK={k,n};if(k==='t'){dlg('tank',{t:n});return}$('#ov').innerHTML=`<div class="box"><h2>${esc(n)}</h2><div class="row" style="flex-direction:column;align-items:stretch"><button class="btn" onclick="dlg('rn')">Edit</button><button class="btn r" onclick="lpDel()">Delete</button><button class="btn g" onclick="cl()">Cancel</button></div></div>`;$('#ov').style.display='grid'}
+function lpDel(){const{k,n}=LPK;$('#ov').innerHTML=`<div class="box"><h2>Delete ${esc(n)}?</h2><p class="mut" style="margin-bottom:14px">${k==='c'?'The colour, its sub names and all their entries will be removed.':'The sub name and its entries will be removed.'}</p><div class="row"><button class="btn r" onclick="lpGo()">Delete</button><button class="btn g" onclick="cl()">Cancel</button></div></div>`}
+function rk(id,pos,a,b,col){for(const m of['e','o']){if(!db[m])continue;const N={};for(const k in db[m]){const p=k.split('|');if(p[0]===id&&p[pos]===a&&(pos===1||p[1]===col))p[pos]=b;N[p.join('|')]=db[m][k]}db[m]=N}}
+function dk(id,pos,a,col){for(const m of['e','o']){if(!db[m])continue;for(const k in db[m]){const p=k.split('|');if(p[0]===id&&p[pos]===a&&(pos===1||p[1]===col))delete db[m][k]}}}
+function rnSave(){const v=$('#f1').value.trim().toUpperCase(),er=$('#er');if(!v){er.textContent='Enter a name.';return}const d=dept(),{k,n}=LPK;if(k==='c'){if(v!==n&&d.colors.some(x=>x.name===v)){er.textContent='That name already exists.';return}d.colors.find(x=>x.name===n).name=v;rk(d.id,1,n,v);if(S.c===n)S.c=v}else{const c=d.colors.find(x=>x.name===S.c);if(v!==n&&c.subs.some(x=>x.name===v)){er.textContent='That name already exists.';return}c.subs.find(x=>x.name===n).name=v;rk(d.id,2,n,v,S.c);if(S.s===n)S.s=v}save();cl();R()}
+function lpGo(){const d=dept(),{k,n}=LPK;if(k==='c'){d.colors=d.colors.filter(x=>x.name!==n);dk(d.id,1,n)}else{const c=d.colors.find(x=>x.name===S.c);c.subs=c.subs.filter(x=>x.name!==n);dk(d.id,2,n,S.c);if(!c.subs.length)d.colors=d.colors.filter(x=>x!==c)}save();cl();R()}
+const FR=['1/2','1/4','3/4'];
+function openM(){S.m=true;S.d=null;S.date=T;S.mt=S.mt||'HCL';S.mk='';R();scrollTo(0,0)}
+function loadM(){const c=((db.ms||{})[S.date]||{})[S.mt];S.mw=c&&c.w?String(c.w):'';S.mf=c?c.f:''}
+const fm=c=>c?(c.w?c.w+(c.f?' '+c.f:''):(c.f||'0')):'—';
+const mtxt=()=>S.mw===''&&!S.mf?'—':fm({w:+S.mw||0,f:S.mf});
+function mfc(){return S.mw!==''||S.mf?FR.map(f=>`<button class="chip${S.mf===f?' on':''}" onclick="mfr('${f}')">${S.mf===f?'✓ ':''}${f}</button>`).join(''):''}
+function mrows(){const M=db.ms||{};return Object.keys(M).sort().reverse().map(k=>`<tr class="${k===S.date?'sel':''}" onclick="setDate('${k}')"><td>${dmy(k)}</td>${['HCL','LIE','ACETIC'].map(t=>`<td${M[k][t]?'':' class="z"'}>${fm(M[k][t])}${kgl(M[k][t],t)}</td>`).join('')}</tr>`).join('')||'<tr><td colspan="4" class="z" style="cursor:default">No readings yet.</td></tr>'}
+function msave(){db.ms=db.ms||{};const D=db.ms[S.date]=db.ms[S.date]||{};if(S.mw===''&&!S.mf)delete D[S.mt];else D[S.mt]={w:+S.mw||0,f:S.mf};if(!Object.keys(D).length)delete db.ms[S.date];save()}
+function mref(){msave();$('#mfc').innerHTML=mfc();$('#mtot').textContent=mtxt();$('#mkg').innerHTML=mkg();$('#mtb').innerHTML=mrows()}
+function mset(){S.mw=$('#mw').value;mref()}
+function mfr(f){S.mf=S.mf===f?'':f;mref()}
+function mtab(t){S.mt=t;S.mk='';R()}
+function measV(){if(S.mk!==S.date+'|'+S.mt){S.mk=S.date+'|'+S.mt;loadM()}const t=S.mt||'HCL';return`<div class="bar"><button class="ib" aria-label="Back" onclick="back()">‹</button><h1>Measurement</h1></div><div class="card"><div class="row">${['HCL','LIE','ACETIC'].map(x=>`<button class="chip${x===t?' on':''}" data-lp="t" data-n="${x}" onclick="mtab('${x}')">${x}</button>`).join('')}</div></div><div class="card"><h2>Date</h2><div class="row"><button class="chip${S.date===T?' on':''}" onclick="setDate(T)">Today</button><button class="chip${S.date===yd()?' on':''}" onclick="setDate(yd())">Yesterday</button><button class="chip" style="flex:1;justify-content:center" onclick="tcal()">📅 ${dmy(S.date)}</button></div><div id="cal" hidden></div></div><div class="card"><h2>${t} · feet</h2><input id="mw" type="number" inputmode="numeric" min="0" placeholder="Feet, for example 1" value="${esc(S.mw)}" oninput="mset()"><div class="row" id="mfc" style="margin-top:10px">${mfc()}</div><div class="tot"><span class="mut">${dmy(S.date)}</span><span>Total <b id="mtot">${mtxt()}</b> ft</span></div><div id="mkg">${mkg()}</div></div><div class="card" style="--sw:#3A36E8"><h2 class="ht">Date-wise table</h2><div class="tw"><table><thead><tr><th>Date</th><th>HCL</th><th>LIE</th><th>ACETIC</th></tr></thead><tbody id="mtb">${mrows()}</tbody></table></div></div>`}
+function tankH(){const n=pre.t,k=(db.tk||{})[n]||{};return`<h2>${n} tank</h2><label>Tank capacity (ton)<input id="tc" type="number" inputmode="decimal" min="0" value="${k.c||''}" placeholder="For example 25" oninput="tkp()"></label><div class="mut" id="tcv" style="margin:-6px 0 12px">${k.c>0?k.c+' ton':''}</div><label>Tank feet<input id="tf" type="number" inputmode="decimal" min="0" value="${k.f||''}" placeholder="For example 7" oninput="tkp()"></label><div class="mut" id="tfv" style="margin:-6px 0 12px">${k.f>0?k.f+' feet':''}</div><div class="bl" id="tkp" style="margin-bottom:12px">${k.c>0&&k.f>0?'1 foot = '+fmt(k.c*1000/k.f)+' kg':''}</div><div id="er"></div><div class="row"><button class="btn" onclick="tkSave()">Save</button><button class="btn g" onclick="cl()">Cancel</button></div>`}
+function tkp(){const c=parseFloat($('#tc').value),f=parseFloat($('#tf').value);$('#tcv').textContent=c>0?c+' ton':'';$('#tfv').textContent=f>0?f+' feet':'';$('#tkp').textContent=c>0&&f>0?'1 foot = '+fmt(c*1000/f)+' kg':''}
+function tkSave(){const c=parseFloat($('#tc').value),f=parseFloat($('#tf').value);if(!(c>0)||!(f>0)){$('#er').textContent='Enter tank capacity and tank feet.';return}db.tk=db.tk||{};db.tk[pre.t]={c,f};save();cl();R()}
+const fv=c=>(c.w||0)+({'1/2':.5,'1/4':.25,'3/4':.75}[c.f]||0);
+const kgl=(c,t)=>{const k=(db.tk||{})[t];return c&&k&&k.c>0&&k.f>0?`<div class="bl">${fmt(fv(c)*k.c*1000/k.f)} kg</div>`:''};
+const mkg=()=>{const k=(db.tk||{})[S.mt];if(!(k&&k.c>0&&k.f>0))return`<div class="mut" style="font-size:12px;margin-top:6px">Long press ${nm(S.mt)} to set the tank.</div>`;return S.mw===''&&!S.mf?'':kgl({w:+S.mw||0,f:S.mf},S.mt)};
+document.addEventListener('focusin',e=>{if(e.target.matches('input:not([type=file])'))setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),300)});
+const CK=['HCL','LIE','ACETIC'];
+const nm=k=>(db.cn||{})[k]||k;
+function mmax(){const k=(db.tk||{})[S.mt];return k&&k.f>0?k.f:null}
+function mchk(){const m=mmax();return m!==null&&fv({w:+S.mw||0,f:S.mf})>m+1e-9?m:null}
+function mwarn(m){const e=$('#mwr');if(e)e.textContent=m===null?'':'Maximum '+m+' feet for this tank.'}
+function mset(){const prev=S.mw;S.mw=$('#mw').value;const m=mchk();if(m!==null){S.mw=prev;$('#mw').value=prev;mwarn(m);return}mwarn(null);mref()}
+function mfr(f){const old=S.mf;S.mf=S.mf===f?'':f;const m=mchk();if(m!==null){S.mf=old;mwarn(m);return}mwarn(null);mref()}
+function mref(){msave();$('#mfc').innerHTML=mfc();$('#mtot').textContent=mtxt();$('#mkg').innerHTML=mkg();$('#mtbl').innerHTML=mtable()}
+function setDate(v){if(v){S.date=v;if(S.m)S.mm=v.slice(0,7);R()}}
+function mvw(v){S.mv=v;S.mm=S.date.slice(0,7);R()}
+function mmv(n){const[y,m]=S.mm.split('-').map(Number);S.mm=iso(new Date(y,m-1+n,1)).slice(0,7);$('#mtbl').innerHTML=mtable()}
+function mtable(){const th=`<thead><tr><th>Date</th>${CK.map(k=>`<th>${esc(nm(k))}</th>`).join('')}</tr></thead>`;if(S.mv==='m'){const ym=S.mm||S.date.slice(0,7),[Y,M]=ym.split('-').map(Number),n=new Date(Y,M,0).getDate(),Mo=db.ms||{};let r='';for(let i=1;i<=n;i++){const dt=ym+'-'+String(i).padStart(2,'0'),D=Mo[dt]||{};r+=`<tr class="${dt===S.date?'sel':''}" onclick="setDate('${dt}')"><td>${dmy(dt)}</td>${CK.map(t=>`<td${D[t]?'':' class="z"'}>${fm(D[t])}${kgl(D[t],t)}</td>`).join('')}</tr>`}return`<div class="mh"><button class="ib" aria-label="Previous month" onclick="mmv(-1)">‹</button><b>${new Date(Y,M-1,1).toLocaleString('en',{month:'long'})} ${Y}</b><button class="ib" aria-label="Next month" onclick="mmv(1)">›</button></div><div class="tw"><table>${th}<tbody>${r}</tbody></table></div>`}return`<div class="tw"><table>${th}<tbody>${mrows()}</tbody></table></div>`}
+function tankH(){const n=pre.t,k=(db.tk||{})[n]||{};return`<h2>${esc(nm(n))} tank</h2><label>Name<input id="tn" value="${esc(nm(n))}"></label><label>Tank capacity (ton)<input id="tc" type="number" inputmode="decimal" min="0" value="${k.c||''}" placeholder="For example 25" oninput="tkp()"></label><div class="mut" id="tcv" style="margin:-6px 0 12px">${k.c>0?k.c+' ton':''}</div><label>Tank feet<input id="tf" type="number" inputmode="decimal" min="0" value="${k.f||''}" placeholder="For example 7" oninput="tkp()"></label><div class="mut" id="tfv" style="margin:-6px 0 12px">${k.f>0?k.f+' feet':''}</div><div class="bl" id="tkp" style="margin-bottom:12px">${k.c>0&&k.f>0?'1 foot = '+fmt(k.c*1000/k.f)+' kg':''}</div><div id="er"></div><div class="row"><button class="btn" onclick="tkSave()">Save</button><button class="btn g" onclick="cl()">Cancel</button></div>`}
+function tkSave(){const c=parseFloat($('#tc').value),f=parseFloat($('#tf').value),n=$('#tn').value.trim();if((c>0)!==(f>0)){$('#er').textContent='Enter tank capacity and tank feet.';return}db.cn=db.cn||{};db.cn[pre.t]=n||pre.t;if(c>0&&f>0){db.tk=db.tk||{};db.tk[pre.t]={c,f}}save();cl();R()}
+function measV(){if(S.mk!==S.date+'|'+S.mt){S.mk=S.date+'|'+S.mt;loadM()}const t=S.mt||'HCL';return`<div class="bar"><button class="ib" aria-label="Back" onclick="back()">‹</button><h1>Measurement</h1></div><div class="card"><div class="row">${CK.map(x=>`<button class="chip${x===t?' on':''}" data-lp="t" data-n="${x}" onclick="mtab('${x}')">${esc(nm(x))}</button>`).join('')}</div></div><div class="card"><h2>Date</h2><div class="row"><button class="chip${S.date===T?' on':''}" onclick="setDate(T)">Today</button><button class="chip${S.date===yd()?' on':''}" onclick="setDate(yd())">Yesterday</button><button class="chip" style="flex:1;justify-content:center" onclick="tcal()">📅 ${dmy(S.date)}</button></div><div id="cal" hidden></div></div><div class="card"><h2>${esc(nm(t))} · feet</h2><input id="mw" type="number" inputmode="decimal" step="any" min="0" placeholder="Feet, for example 1" value="${esc(S.mw)}" oninput="mset()"><div id="mwr" style="color:#E5484D;font-size:13px;margin-top:6px"></div><div class="row" id="mfc" style="margin-top:10px">${mfc()}</div><div class="tot"><span class="mut">${dmy(S.date)}</span><span>Total <b id="mtot">${mtxt()}</b> ft</span></div><div id="mkg">${mkg()}</div></div><div class="card" style="--sw:#3A36E8"><div class="row" style="margin-bottom:12px"><button class="chip${S.mv==='m'?'':' on'}" onclick="mvw('d')">Date-wise</button><button class="chip${S.mv==='m'?' on':''}" onclick="mvw('m')">Month-wise</button></div><div id="mtbl">${mtable()}</div></div>`}
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.matches||!e.target.matches('input')||e.target.hasAttribute('onkeydown'))return;const r=e.target.closest('.box')||$('#app'),L=[...r.querySelectorAll('input:not([type=file]):not([type=hidden]):not([disabled])')].filter(x=>x.offsetParent!==null),i=L.indexOf(e.target);if(i>-1&&i<L.length-1){e.preventDefault();L[i+1].focus()}else e.target.blur()});
+document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input:not([onkeydown]):not([type=file])'))t.setAttribute('enterkeyhint','next')});
+function back(){S.d=null;S.m=false;R()}
+function pickC(n){S.c=n;S.s=null;R()}
+function pickS(n){S.s=n;R()}
+function pickCS(c,s){S.c=c;S.s=s;R();scrollTo(0,0)}
+function setDate(v){if(v){S.date=v;R()}}
+function mv(n){const[y,m]=S.date.split('-').map(Number),i=iso(new Date(y,m-1+n,1));S.date=i.slice(0,7)===T.slice(0,7)?T:i;R()}
+function addB(){const v=parseFloat($('#bx').value);if(!(v>0))return;const k=key(S.d,S.c,S.s,S.date);const e=db.e[k]||(db.e[k]={b:[],kg:sub().kg});e.b.push(v);save();R();$('#bx').focus()}
+function rmB(i){const k=key(S.d,S.c,S.s,S.date),e=db.e[k];if(!e)return;e.b.splice(i,1);if(!e.b.length)delete db.e[k];save();R()}
+function cl(){$('#ov').style.display='none';$('#ov').innerHTML=''}
+function dlg(t,p){pre=p||{};pend=null;ED=null;P.clear();UN=pre.u||'box';let h;
+ if(t==='set')h=setH();else if(t==='share')h=shH();else if(t==='tank')h=tankH();else if(t==='rn')h=`<h2>Edit name</h2><label>Name<input id="f1" style="text-transform:uppercase" value="${esc(LPK.n)}"></label><div id="er"></div><div class="row"><button class="btn" onclick="rnSave()">Save</button><button class="btn g" onclick="cl()">Cancel</button></div>`;else if(t==='dept'||t==='ren')h=`<h2>${t==='dept'?'New department':'Rename department'}</h2><label>Name<input id="f1" value="${t==='ren'?esc(dept().name):''}"></label><div id="er"></div><div class="row"><button class="btn" onclick="sv('${t}')">Save</button><button class="btn g" onclick="cl()">Cancel</button></div>`;
+ else{const img=pre.edit?(sub().img||''):'';
+  h=`<h2>${pre.edit?'Edit kg and picture':'Add colour and sub name'}</h2><label>Colour<input style="text-transform:uppercase" id="f1" autocomplete="off" value="${esc(pre.c||'')}" ${pre.edit?'disabled':''}></label><label>Sub name<input style="text-transform:uppercase" id="f2" value="${esc(pre.s||'')}" placeholder="Optional, for example Red RGB" ${pre.edit?'disabled':''}></label><label>Kg per unit<input id="f3" type="number" inputmode="decimal" value="${pre.kg||25}"></label><div class="row" id="uc" style="margin-bottom:12px"><span class="mut">Unit</span>${unitC()}</div><div class="card" style="padding:12px"><div class="pic ed" id="pv" style="background-image:url('${img||sw(hex(pre.c||'x'))}')" onpointerdown="pdn(event)" onpointermove="pmv(event)" onpointerup="pup(event)" onpointercancel="pup(event)" onwheel="whl(event)"><img id="pi" alt="" style="display:none"></div><p class="mut" style="margin-top:6px">Tap Add to pick a photo. Drag to move it and pinch with two fingers to zoom.</p><div class="row" style="margin-top:10px"><button class="btn g" onclick="$('#fl').click()">Add</button><button class="btn r" onclick="delP()">Delete</button><button class="btn" onclick="sv('sub')">Save</button></div><input id="fl" type="file" accept="image/*" hidden onchange="pickF(this)"></div><div id="er"></div><button class="btn g" style="display:block" onclick="cl()">Cancel</button>`}
+ $('#ov').innerHTML=`<div class="box">${h}</div>`;$('#ov').style.display='grid';if(pre.edit&&sub().img)edInit(sub().img)}
+let ED=null,pd=0;const P=new Map();
+function edInit(src){const im=new Image();im.onload=()=>{ED={im,z:1,x:0,y:0,b:1};$('#pi').src=src;edDraw()};im.onerror=()=>toast('Could not open that picture.');im.src=src}
+function edDraw(){if(!ED)return;const f=$('#pv'),e=ED;e.b=Math.min(f.clientWidth/e.im.width,f.clientHeight/e.im.height);$('#pi').style.cssText=`display:block;width:${e.im.width}px;height:${e.im.height}px;transform:translate(calc(-50% + ${e.x}px),calc(-50% + ${e.y}px)) scale(${e.b*e.z})`}
+function setZ(z){if(!ED)return;ED.z=Math.min(8,Math.max(.3,z));pend='crop';edDraw()}
+const dist=()=>{const[a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y)||1};
+function pdn(e){P.set(e.pointerId,{x:e.clientX,y:e.clientY});try{e.currentTarget.setPointerCapture(e.pointerId)}catch(x){}if(P.size==2)pd=dist()}
+function pmv(e){if(!ED||!P.has(e.pointerId))return;const o=P.get(e.pointerId);if(P.size==1){ED.x+=e.clientX-o.x;ED.y+=e.clientY-o.y;pend='crop'}P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size==2){const d=dist();setZ(ED.z*d/pd);pd=d;return}edDraw()}
+function pup(e){P.delete(e.pointerId)}
+function whl(e){if(!ED)return;e.preventDefault();setZ(ED.z*Math.exp(-e.deltaY*.002))}
+function crop(){const f=$('#pv'),W=f.clientWidth,H=f.clientHeight,e=ED,OW=800,OH=Math.round(800*H/W),k=OW/W,s=e.b*e.z*k,cv=document.createElement('canvas');cv.width=OW;cv.height=OH;const c=cv.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,OW,OH);c.drawImage(e.im,OW/2+e.x*k-e.im.width*s/2,OH/2+e.y*k-e.im.height*s/2,e.im.width*s,e.im.height*s);return cv.toDataURL('image/jpeg',.85)}
+function pickF(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{edInit(r.result);pend='crop'};r.readAsDataURL(f)}
+function delP(){pend='';ED=null;$('#pi').style.display='none';$('#pv').style.backgroundImage=`url("${sw(hex($('#f1').value||'x'))}")`}
+function sv(t){const er=$('#er');
+ if(t==='dept'||t==='ren'){const n=$('#f1').value.trim();if(!n){er.textContent='Enter a department name.';return}
+  if(t==='dept'){const id='d'+Date.now();db.depts.push({id,name:n,h:(db.depts.length*53+210)%360,colors:[]});save();cl();openD(id);return}
+  dept().name=n;save();cl();R();return}
+ const cn=$('#f1').value.trim().toUpperCase(),sn=($('#f2').value.trim()||$('#f1').value.trim()).toUpperCase(),kg=parseFloat($('#f3').value);
+ if(!cn||!sn){er.textContent='Enter a colour and a sub name.';return}
+ if(!(kg>0)){er.textContent='Enter kg per box, for example 25.';return}
+ const d=dept();let c=d.colors.find(x=>x.name.toLowerCase()===cn.toLowerCase());if(!c){c={name:cn,subs:[]};d.colors.push(c)}
+ let s=c.subs.find(x=>x.name.toLowerCase()===sn.toLowerCase());if(!s){s={name:sn,kg,img:''};c.subs.push(s)}
+ s.kg=kg;s.u=UN;if(pend==='crop'&&ED)s.img=crop();else if(pend!==null&&pend!=='crop')s.img=pend;
+ S.c=c.name;S.s=s.name;S.q='';save();cl();R()}
+R();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body></html>
