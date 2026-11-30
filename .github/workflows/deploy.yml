@@ -23,13 +23,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Prepare site folder
         run: |
-          mkdir _site
+          mkdir -p _site
           cp index.html manifest.webmanifest sw.js _site/
-          cp -r icons _site/icons
+          pip install pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          for n in (192, 512):
+              im = Image.new('RGB', (n, n), (58, 54, 232))
+              d = ImageDraw.Draw(im)
+              u = n / 12
+              d.rounded_rectangle([3*u, 6.2*u, 9*u, 9.4*u], radius=u*.4, fill=(255, 255, 255))
+              d.rounded_rectangle([3*u, 2.6*u, 9*u, 5.8*u], radius=u*.4, fill=(200, 205, 255))
+              d.rectangle([5*u, 7.4*u, 7*u, 8*u], fill=(58, 54, 232))
+              d.rectangle([5*u, 3.8*u, 7*u, 4.4*u], fill=(58, 54, 232))
+              im.save('_site/icon-%d.png' % n)
+          PY
+          ls -R _site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
